@@ -14,9 +14,13 @@
 ├── .gitignore
 ├── LICENSE
 ├── README.md
-└── prompts/
-    ├── AGENTS.md        # DSH 全局规范（完整版）
-    └── AGENTS-slim.md   # DSH 全局规范（保守精简版）
+├── prompts/
+│   ├── AGENTS.md        # DSH 全局规范（完整版）
+│   └── AGENTS-slim.md   # DSH 全局规范（保守精简版）
+├── scripts/
+│   └── install.py       # 跨平台安装与一致性检查脚本
+└── tests/
+    └── test_install.py  # install.py 单元测试
 ```
 
 ## 使用方法
@@ -29,12 +33,23 @@
    ```bash
    git clone git@github.com:vviLab/my_user_prompts.git
    ```
-2. 按需选择 `prompts/AGENTS.md` 或 `prompts/AGENTS-slim.md`，通过软链接挂载到工具的全局规则入口（以 DSH 默认加载精简版为例）：
+2. 运行安装脚本，将所选版本以实体文件原子写入全局规则入口（默认将精简版 `prompts/AGENTS-slim.md` 安装到 `~/.dsh/AGENTS.md`，并生成同目录隐藏清单用于防覆盖检查）：
    ```bash
-   mkdir -p ~/.dsh
-   ln -s /path/to/my_user_prompts/prompts/AGENTS-slim.md ~/.dsh/AGENTS.md
+   # 预览变更（不写入）
+   python3 scripts/install.py --dry-run
+
+   # 默认安装精简版到 ~/.dsh/AGENTS.md
+   python3 scripts/install.py
+
+   # 按需切换完整版或自定义目标路径
+   python3 scripts/install.py --variant full --target ~/.dsh/AGENTS.md
+
+   # 日常检查目标文件与源码是否一致
+   python3 scripts/install.py --check
    ```
-   若工具支持在全局规则中引用外部文件（如 `~/.gemini/GEMINI.md`），可直接指向该软链接或目标实体文件，后续 `git pull` 即可同步更新。
+   - 后续 `git pull` 更新仓库后，重新执行 `python3 scripts/install.py` 即可同步；采用实体文件落盘可避免仓库目录改名、移动或切分支时导致运行态断链或草稿误生效。
+   - 若工具支持在全局规则中引用外部文件（如 `~/.gemini/GEMINI.md`），直接指向该实体文件即可。
+   - 如确需软链接实时联动，可显式传入 `--mode symlink`。
 
 ### 方式二：整篇复制
 
